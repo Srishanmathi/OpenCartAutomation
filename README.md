@@ -185,7 +185,7 @@ cd OpenCartAutomation
 
 
 
-mvn clean test - Dsurefire.suiteXmlFiles=testing.xml
+mvn clean test - Dsurefire.suiteXmlFiles=testng.xml
 
 
 Test Cases
