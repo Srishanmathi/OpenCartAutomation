@@ -12,27 +12,20 @@ This project automates important e-commerce workflows using the Page Object Mode
 
 Tech Stack
 
+|Technology|Purpose|
+|-|-|
+
+|Java 21 |Programming Language|
+|-|-|
+|Selenium WebDriver 4.49.0|Browser Automation|
+|TestNG 7.11.0|Test Execution and Assertions|
+|Maven|Build and Dependency Management|
+|Apache POI 5.4.1|Excel Test Data Handling|
+|Extent Reports 5.1.2|Test Reporting|
+|Log4j2 2.25.2|Logging|
+|Git \& GitHub|Version Control|
 
 
-Technology                          Purpose
-
-
-
-Java 21                             Programming language
-
-Selenium WebDriver 4.49.0           Browser automation
-
-TestNG 7.11.0                       Test execution and assertions
-
-Maven                               Build and dependency management
-
-Apache POI 5.4.1                    Excel test data handling
-
-Extent Reports 5.1.2                Test reporting
-
-Log4j2 2.25.2                       Logging
-
-Git \& GitHub                        Version Control
 
 
 
@@ -190,17 +183,15 @@ Test Cases
 
 
 
-Test Class                           Test Scenario
+|Test Class|Test Scenario|
+|-|-|
+|TC\_001HomePage|Homepage Verification|
+|TC\_002RegisterPage|User Registration|
+|TC\_003LoginPage|Login Validation|
+|TC\_004SearchPage|Product Search|
+|TC\_005AddToCart|Add Product to Cart|
 
-TC\_001HomePage                       Homepage verification
 
-TC\_002RegisterPage                   User registration
-
-TC\_003LoginPage                      Login validation
-
-TC\_004SearchPage                     Product search
-
-TC\_005AddToCart                      Add product to cart
 
 
 
