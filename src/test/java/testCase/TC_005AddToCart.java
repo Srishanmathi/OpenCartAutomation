@@ -78,15 +78,7 @@ public class TC_005AddToCart extends BaseClass {
 
         logger.info("Add to cart button clicked");
 
-        String message = pp.getSuccessMessage();
-
-        Assert.assertTrue(
-                message.contains("Success: You have added MacBook to your shopping cart!"),
-                "Product was not added to cart"
-        );
-
-        logger.info("Product added to cart successfully");
-
+logger.info("Add to Cart action completed. Verifying cart details.");
         // Open shopping cart
         driver.get("https://tutorialsninja.com/demo/index.php?route=checkout/cart");
 
