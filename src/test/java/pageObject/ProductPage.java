@@ -7,6 +7,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
+import java.time.Duration;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class ProductPage extends BasePage {
@@ -131,13 +133,20 @@ public class ProductPage extends BasePage {
     }
 
     // Success Message
-    public String getSuccessMessage() {
+public String getSuccessMessage() {
 
-        By alertMessage = By.cssSelector(
-            ".alert-success, .alert-danger"
+    By alertMessage = By.cssSelector(
+        ".alert-success, .alert-danger"
+    );
+
+    try {
+
+        WebDriverWait alertWait = new WebDriverWait(
+                driver, Duration.ofSeconds(30));
+
+        alertWait.until(
+                ExpectedConditions.visibilityOfElementLocated(alertMessage)
         );
-
-        wait.until(ExpectedConditions.visibilityOfElementLocated(alertMessage));
 
         WebElement alert = driver.findElement(alertMessage);
 
@@ -146,7 +155,19 @@ public class ProductPage extends BasePage {
         System.out.println("Alert Message: " + message);
 
         return message;
+
+    } catch (org.openqa.selenium.TimeoutException e) {
+
+        System.out.println("Add To Cart alert not displayed!");
+        System.out.println("Current URL: " + driver.getCurrentUrl());
+        System.out.println("Page Title: " + driver.getTitle());
+
+        System.out.println("Current Page Text: "
+                + driver.findElement(By.tagName("body")).getText());
+
+        throw e;
     }
+}
 
     // No Reviews Message
     @FindBy(xpath = "//div[@id='tab-review']//p")
