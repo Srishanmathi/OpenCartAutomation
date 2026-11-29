@@ -1,3 +1,11 @@
+\# OpenCart Automation Testing Framework
+
+
+
+\[!\[Selenium Automation Tests](https://github.com/Srishanmathi/OpenCartAutomation/actions/workflows/selenium-tests.yml/badge.svg?branch=main)](https://github.com/Srishanmathi/OpenCartAutomation/actions/workflows/selenium-tests.yml)
+
+
+
 OpenCart Automation Testing Framework
 
 
