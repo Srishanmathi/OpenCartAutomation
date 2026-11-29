@@ -1,11 +1,3 @@
-\# OpenCart Automation Testing Framework
-
-
-
-\[!\[Selenium Automation Tests](https://github.com/Srishanmathi/OpenCartAutomation/actions/workflows/selenium-tests.yml/badge.svg?branch=main)](https://github.com/Srishanmathi/OpenCartAutomation/actions/workflows/selenium-tests.yml)
-
-
-
 OpenCart Automation Testing Framework
 
 
@@ -19,6 +11,7 @@ This project automates important e-commerce workflows using the PageObject Model
 
 
 Tech Stack
+
 
 
 Technology                          Purpose
@@ -45,7 +38,7 @@ GitHub Actions                      CI automation
 
 
 
-Project Features 
+Project Features
 
 
 
@@ -64,7 +57,7 @@ Project Features
 
 
 
-Project Structure 
+Project Structure
 
 
 
@@ -196,6 +189,7 @@ cd OpenCartAutomation
 mvn clean test -Dsurefire.suiteXmlFiles=testng.xml
 
 
+
 Test Cases
 
 
@@ -260,7 +254,7 @@ Test credentials are configured using GitHub Secrets.
 
 
 
-Author 
+Author
 
 
 
