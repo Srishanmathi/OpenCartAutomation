@@ -40,20 +40,18 @@ public class BaseClass {
 
         logger.info("***** Browser Launch Started *****");
 
-        // Load config.properties
+     // Load config.properties if available
         p = new Properties();
 
         File configFile = new File(
                 "src/test/resources/config.properties");
 
-        if (!configFile.exists()) {
-            throw new IOException(
-                    "config.properties file not found: "
-                    + configFile.getAbsolutePath());
-        }
-
-        try (FileInputStream fis = new FileInputStream(configFile)) {
-            p.load(fis);
+        if (configFile.exists()) {
+            try (FileInputStream fis = new FileInputStream(configFile)) {
+                p.load(fis);
+            }
+        } else {
+            logger.info("config.properties not found. Using default values and environment variables.");
         }
 
         // Environment variable overrides
@@ -71,6 +69,12 @@ public class BaseClass {
 
         if (envPassword != null && !envPassword.trim().isEmpty()) {
             p.setProperty("password", envPassword);
+        }
+
+        // Default app URL
+        if (p.getProperty("appURL") == null ||
+                p.getProperty("appURL").trim().isEmpty()) {
+            p.setProperty("appURL", "https://tutorialsninja.com/demo/");
         }
 
         String appURL = p.getProperty("appURL");
