@@ -2,11 +2,11 @@ OpenCart Automation Testing Framework
 
 
 
-A Selenium-based automation testing framework for the \[OpenCart Demo Website]https://tutorialsninja.com/demo/, built using Java, Selenium WebDriver, TestNG and Maven.
+A Selenium-based automation testing framework for the \[OpenCart Demo Website] https://tutorialsninja.com/demo/ built using Java, Selenium WebDriver, TestNG and Maven.
 
 
 
-This project automates important e-commerce workflows using the PageObject Model (POM) design pattern, data-driven testing and reporting
+This project automates important e-commerce workflows using the Page Object Model (POM) design pattern, data-driven testing and reporting
 
 
 
@@ -34,8 +34,6 @@ Log4j2 2.25.2                       Logging
 
 Git \& GitHub                        Version Control
 
-GitHub Actions                      CI automation
-
 
 
 Project Features
@@ -53,7 +51,6 @@ Project Features
 * Extent Reports integration.
 * Log4j2 logging.
 * Failure screenshot capture.
-* GitHub Actions workflow for automated test execution.
 
 
 
@@ -62,14 +59,6 @@ Project Structure
 
 
 OpenCartAutomation/
-
-│
-
-├── .github/
-
-│   └── workflows/
-
-│       └── selenium-tests.yml
 
 │
 
@@ -91,7 +80,7 @@ OpenCartAutomation/
 
 │       └── resources/
 
-│           ├── config.properties
+│           ├── config.properties.example
 
 │           └── log4j2.xml
 
@@ -109,7 +98,15 @@ OpenCartAutomation/
 
 ├── pom.xml
 
-└── testng.xml
+├── testng.xml
+
+├── grouping.xml
+
+└── paralleltesting.xml
+
+
+
+Note: The actutal config.properties files is maintained locally and excluded from Git using .gitignore.
 
 
 
@@ -132,15 +129,14 @@ Configuration
 
 
 
-Create a config.properties file inside:
+* Navigate to src/test/resources/.
+* Copy config.properties.example.
+* Rename the copied file to config.properties.
+* Update the configuration with your local test account details.
 
 
 
-src/test/resources/
-
-
-
-Add your local configuration:
+Example: 
 
 
 
@@ -158,7 +154,7 @@ Replace the username and password with your own test credentials
 
 
 
-Note: The config.properties file is excluded from Git using .gitignore. Do not upload credentials to GitHub.
+Note: The actual config.properties file is excluded from Git using .gitignore. Never upload real credentials to GitHub.
 
 
 
@@ -218,39 +214,11 @@ Test Reports \& Screenshots
 
 
 
-Check the generated report after execution:
+Generated Extent Report:
 
 
 
 test-output/ExtentReport.html
-
-
-
-GitHub Actions - Continuous Integration
-
-
-
-This project uses GitHub Actions to execute automated tests.
-
-
-
-The workflow is configured to run when:
-
-
-
-* Code is pushed to the main branch.
-* A pull request is created for the main branch.
-* The workflow is manually triggered using workflow\_dispatch.
-
-
-
-
-
-The workflow runs on an Ubuntu environment with JDK 21 and executes the Maven TestNG suite.
-
-
-
-Test credentials are configured using GitHub Secrets.
 
 
 
