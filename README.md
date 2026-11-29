@@ -12,11 +12,10 @@ This project automates important e-commerce workflows using the Page Object Mode
 
 Tech Stack
 
+
 |Technology|Purpose|
 |-|-|
-
 |Java 21 |Programming Language|
-|-|-|
 |Selenium WebDriver 4.49.0|Browser Automation|
 |TestNG 7.11.0|Test Execution and Assertions|
 |Maven|Build and Dependency Management|
