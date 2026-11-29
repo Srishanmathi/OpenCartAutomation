@@ -2,21 +2,30 @@
 package testCase;
 
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.util.Date;
 import java.util.Properties;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.JavascriptExecutor;
+
+import org.openqa.selenium.support.ui.WebDriverWait;
+
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 
 public class BaseClass {
 
@@ -24,131 +33,219 @@ public class BaseClass {
     public Logger logger;
     public Properties p;
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void browserlaunch() throws IOException {
 
-        logger = LogManager.getLogger(this.getClass());
+        logger = LogManager.getLogger(getClass());
+
+        logger.info("***** Browser Launch Started *****");
+
+        // Load config.properties
         p = new Properties();
 
-        String configPath = System.getProperty("user.dir")
-                + "/src/test/resources/config.properties";
+        File configFile = new File(
+                "src/test/resources/config.properties");
 
-        File configFile = new File(configPath);
-
-        // Read local config file when available
-        if (configFile.exists()) {
-            try (FileReader fr = new FileReader(configFile)) {
-                p.load(fr);
-            }
+        if (!configFile.exists()) {
+            throw new IOException(
+                    "config.properties file not found: "
+                    + configFile.getAbsolutePath());
         }
 
-        // Read GitHub Actions environment variables
-        setPropertyFromEnvironment("appURL", "APP_URL");
-        setPropertyFromEnvironment("username", "TEST_USERNAME");
-        setPropertyFromEnvironment("password", "TEST_PASSWORD");
+        try (FileInputStream fis = new FileInputStream(configFile)) {
+            p.load(fis);
+        }
+
+        // Environment variable overrides
+        String envAppURL = System.getenv("APP_URL");
+        String envUsername = System.getenv("TEST_USERNAME");
+        String envPassword = System.getenv("TEST_PASSWORD");
+
+        if (envAppURL != null && !envAppURL.trim().isEmpty()) {
+            p.setProperty("appURL", envAppURL);
+        }
+
+        if (envUsername != null && !envUsername.trim().isEmpty()) {
+            p.setProperty("username", envUsername);
+        }
+
+        if (envPassword != null && !envPassword.trim().isEmpty()) {
+            p.setProperty("password", envPassword);
+        }
 
         String appURL = p.getProperty("appURL");
-        System.out.println("Current URL: " + driver.getCurrentUrl());
-        System.out.println("Page Title: " + driver.getTitle());
-
-        String pageSource = driver.getPageSource();
-
-        System.out.println("Page Source: " + pageSource.substring(0,
-                Math.min(1000, pageSource.length())));
 
         if (appURL == null || appURL.trim().isEmpty()) {
-            throw new RuntimeException("APP_URL is missing");
+            throw new IllegalArgumentException(
+                    "appURL is missing in config.properties");
         }
 
+        // Chrome options
         ChromeOptions options = new ChromeOptions();
 
+        options.addArguments("--disable-notifications");
+        options.addArguments("--disable-popup-blocking");
         options.addArguments("--disable-save-password-bubble");
-        options.addArguments("--disable-features=PasswordManagerEnabled");
+        options.addArguments("--disable-features=PasswordManagerOnboarding");
 
-        if ("true".equalsIgnoreCase(System.getenv("GITHUB_ACTIONS"))) {
+        options.setExperimentalOption(
+                "prefs",
+                java.util.Map.of(
+                        "credentials_enable_service", false,
+                        "profile.password_manager_enabled", false
+                )
+        );
+
+        // GitHub Actions headless execution
+        String githubActions = System.getenv("GITHUB_ACTIONS");
+
+        if ("true".equalsIgnoreCase(githubActions)) {
+
             options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
             options.addArguments("--disable-dev-shm-usage");
+            options.addArguments("--disable-gpu");
             options.addArguments("--window-size=1920,1080");
+
+            logger.info("Running in GitHub Actions headless mode");
+
+        } else {
+
+            logger.info("Running in local browser mode");
         }
 
+        // Initialize driver BEFORE using browser methods
         driver = new ChromeDriver(options);
 
-        driver.manage().window().maximize();
+        logger.info("Chrome browser launched successfully");
+
+        // Browser settings
+        driver.manage().timeouts()
+                .implicitlyWait(Duration.ofSeconds(10));
+
+        driver.manage().timeouts()
+                .pageLoadTimeout(Duration.ofSeconds(60));
+
+        if (!"true".equalsIgnoreCase(githubActions)) {
+            driver.manage().window().maximize();
+        }
+
+        // Open application
+        logger.info("Opening application URL: " + appURL);
+
         driver.get(appURL);
 
-// Wait for page loading
-try {
-    Thread.sleep(5000);
-} catch (InterruptedException e) {
-    Thread.currentThread().interrupt();
-}
+        // Wait until page is loaded
+        WebDriverWait wait = new WebDriverWait(
+                driver, Duration.ofSeconds(15));
 
-// Capture page details
-logger.info("Current URL: " + driver.getCurrentUrl());
-logger.info("Page Title: " + driver.getTitle());
-logger.info("Page Source: " + driver.getPageSource().substring(
-        0, Math.min(driver.getPageSource().length(), 2000)));
+        wait.until(d ->
+                ((JavascriptExecutor) d)
+                        .executeScript("return document.readyState")
+                        .equals("complete"));
 
-// Capture screenshot
-if ("true".equalsIgnoreCase(System.getenv("GITHUB_ACTIONS"))) {
-    File screenshot = new File("screenshots/GitHubPage.png");
-    screenshot.getParentFile().mkdirs();
+        // Browser details
+        logger.info("Current URL: " + driver.getCurrentUrl());
 
-    File source = ((TakesScreenshot) driver)
-            .getScreenshotAs(OutputType.FILE);
+        logger.info("Page Title: " + driver.getTitle());
 
-    try {
-        java.nio.file.Files.copy(source.toPath(), screenshot.toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-    } catch (IOException e) {
-        logger.error("Screenshot capture failed", e);
-    }
-}
+        String pageSource = driver.getPageSource();
 
-logger.info("Browser launched successfully");
-logger.info("Application URL opened");
+        logger.debug("Page Source: "
+                + pageSource.substring(
+                        0, Math.min(1000, pageSource.length())));
+
+        System.out.println("Current URL: " + driver.getCurrentUrl());
+        System.out.println("Page Title: " + driver.getTitle());
+
+        System.out.println("Page Source: "
+                + pageSource.substring(
+                        0, Math.min(1000, pageSource.length())));
+
+        logger.info("***** Browser Launch Completed *****");
     }
 
-    private void setPropertyFromEnvironment(String propertyName, String envName) {
+    // Screenshot method
+    public String captureScreen(String testName) {
 
-        String value = System.getenv(envName);
+        if (driver == null) {
+            logger.warn("Screenshot not captured. Driver is null.");
+            return null;
+        }
 
-        if (value != null && !value.trim().isEmpty()) {
-            p.setProperty(propertyName, value);
+        try {
+
+            String timestamp = new SimpleDateFormat(
+                    "yyyyMMdd_HHmmss").format(new Date());
+
+            String safeTestName = testName.replaceAll(
+                    "[^a-zA-Z0-9_-]", "_");
+
+            File screenshotFolder = new File("screenshots");
+
+            if (!screenshotFolder.exists()) {
+                screenshotFolder.mkdirs();
+            }
+
+            File source = ((TakesScreenshot) driver)
+                    .getScreenshotAs(OutputType.FILE);
+
+            File destination = new File(
+                    screenshotFolder,
+                    safeTestName + "_" + timestamp + ".png");
+
+            Files.copy(
+                    source.toPath(),
+                    destination.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING);
+
+            logger.info("Screenshot saved: "
+                    + destination.getAbsolutePath());
+
+            return destination.getAbsolutePath();
+
+        } catch (Exception e) {
+
+            logger.error("Screenshot capture failed", e);
+
+            return null;
         }
     }
 
-    public String captureScreen(String testName) throws IOException {
+    // Screenshot method without test name
+    public String captureScreen() {
 
-        String timeStamp = new SimpleDateFormat("yyyyMMddHHmmss")
-                .format(new Date());
-
-        File sourceFile = ((TakesScreenshot) driver)
-                .getScreenshotAs(OutputType.FILE);
-
-        File folder = new File(System.getProperty("user.dir") + "/screenshots");
-
-        if (!folder.exists()) {
-            folder.mkdirs();
-        }
-
-        String targetPath = folder.getAbsolutePath() + "/"
-                + testName + "_" + timeStamp + ".png";
-
-        File targetFile = new File(targetPath);
-
-        java.nio.file.Files.copy(sourceFile.toPath(), targetFile.toPath());
-
-        return targetPath;
+        return captureScreen("Screenshot");
     }
 
-    @AfterMethod
+    // Close browser
+    @AfterMethod(alwaysRun = true)
     public void closeBrowser() {
 
+        logger.info("***** Browser Closing Started *****");
+
         if (driver != null) {
-            driver.quit();
-            logger.info("Browser closed successfully");
+
+            try {
+
+                driver.quit();
+
+                logger.info("Browser closed successfully");
+
+            } catch (Exception e) {
+
+                logger.error("Error while closing browser", e);
+
+            } finally {
+
+                driver = null;
+            }
+
+        } else {
+
+            logger.warn("Driver is already null");
         }
+
+        logger.info("***** Browser Closing Completed *****");
     }
 }
